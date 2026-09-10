@@ -5,9 +5,7 @@ Ever looked at a YouTube video and thought, "you know what this needs? Fewer pix
 This is a desktop app that streams a YouTube video directly (no downloading, we're not savages) and renders it live as ASCII art, frame by frame, right in a window. It even has a dark mode, for when your terminal-brain wants terminal-vibes.
 
 ## 🎬 Live demo
-
-> **TODO:** paste your screen recording link here!
-> `[Watch the demo](PASTE_YOUR_LINK_HERE)`
+![Watch the demo](video/demo.gif)
 
 ## ✨ Features
 
@@ -36,15 +34,15 @@ This is a desktop app that streams a YouTube video directly (no downloading, we'
 ## 🚀 Installation
 
 ```bash
-git clone <your-repo-url>
-cd ascii-youtube
+git clone https://github.com/raoamogh/asciitube
+cd asciitube
 uv sync
 ```
 
 ## ▶️ Usage
 
 ```bash
-uv run ascii-youtube
+uv run asciitube
 ```
 
 Flags:
