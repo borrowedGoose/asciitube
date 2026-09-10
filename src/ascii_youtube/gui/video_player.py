@@ -2,6 +2,9 @@ import logging
 from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
+    QInputDialog,
+    QLineEdit,
+    QMessageBox,
     QPushButton,
     QStyle,
     QWidget,
@@ -9,6 +12,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 from ascii_youtube.gui.ascii_label import AsciiVideoPlayer
+from ascii_youtube.graphics.youtube import get_stream_url
 
 
 class App(QWidget):
@@ -19,38 +23,35 @@ class App(QWidget):
 
         self.ascii_label = QLabel(self)
 
-        # Initialize user interface
         self.__init_ui__()
 
-        # Display the window
         self.show()
 
     def __init_ui__(self):
-        # Button to open video files
         self.open_button = QPushButton()
         self.open_button.setText("Choose a video!")
         self.open_button.clicked.connect(self.open_file)
 
-        # Button to play or pause video
+        self.youtube_button = QPushButton()
+        self.youtube_button.setText("Paste YouTube link")
+        self.youtube_button.clicked.connect(self.open_youtube_link)
+
         self.play_button = QPushButton()
         self.play_button.setEnabled(False)
         self.play_button.setIcon(self.style().standardIcon(QStyle.SP_MediaPlay))
 
-        # ASCII Label
         self.asciiPlayer = AsciiVideoPlayer(self.play_button)
 
-        # Create a Horitonal Box Layout for arraging widgets horizontally
         hbox_layout = QHBoxLayout()
         hbox_layout.setContentsMargins(0, 0, 0, 0)
         hbox_layout.addWidget(self.open_button)
+        hbox_layout.addWidget(self.youtube_button)
         hbox_layout.addWidget(self.play_button)
 
-        # Create a Vertical Box Layout for arragning widgets vertically
         vbox_layout = QVBoxLayout()
         vbox_layout.addWidget(self.asciiPlayer)
         vbox_layout.addLayout(hbox_layout)
 
-        # Set the layout of the window
         self.setLayout(vbox_layout)
 
     def open_file(self):
@@ -64,3 +65,33 @@ class App(QWidget):
             self.asciiPlayer.video_path = filename
             _ = self.asciiPlayer.load_video()
         self.open_button.setEnabled(True)
+
+    def open_youtube_link(self):
+        url, ok = QInputDialog.getText(
+            self,
+            "Open YouTube video",
+            "Paste a YouTube URL:",
+            QLineEdit.Normal,
+            "",
+        )
+        if not ok or url == "":
+            return
+
+        self.youtube_button.setEnabled(False)
+        try:
+            logging.info(f"Resolving YouTube URL: '{url}'")
+            stream_url = get_stream_url(url)
+        except Exception as e:
+            logging.error(f"Failed to resolve YouTube URL: {e}")
+            QMessageBox.critical(
+                self,
+                "Error",
+                f"Could not load that YouTube video.\n\n{e}",
+            )
+            self.youtube_button.setEnabled(True)
+            return
+
+        self.asciiPlayer.frames_list.clear()
+        self.asciiPlayer.video_path = stream_url
+        _ = self.asciiPlayer.load_video()
+        self.youtube_button.setEnabled(True)
